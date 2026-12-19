@@ -175,7 +175,9 @@ node tests/test_scoring.js
 Starter data is the PetFinder.my Adoption Prediction set (14,993 labelled profiles).
 Competition data requires a Kaggle account: download from the competition Data tab and
 place `train.csv` at `data/train.csv` — the training script and notebook pick it up
-unchanged. For local development we used the same public dataset via AutoGluon's public
+unchanged. The notebook is fully self-contained (no repo imports): on Kaggle it
+finds `train.csv` automatically under `/kaggle/input/...` and writes its outputs
+flat to the working directory. For local development we used the same public dataset via AutoGluon's public
 tutorial mirror (`automl-mm-bench.s3.amazonaws.com/petfinder_kaggle.zip`).
 We never scrape petfinder.my (prohibited by the rules). Sample pets shown in the demo are
 historical starter profiles with gradient avatars, not live listings.
@@ -195,7 +197,7 @@ chargeback clawback, verified payout accounts) is specified in the
 - `ml/train.py` — training, 5-fold CV, permutation importance, JSON + ONNX export
 - `ml/metrics.json` — honest CV metrics from the latest run
 - `ml/phase3_analysis.py` / `ml/phase3_metrics.json` — calibration, subgroup slices, exposure-coverage simulation
-- `pawmatch-training.ipynb` — reproducible notebook (Kaggle submission attachment)
+- `pawmatch-training.ipynb` — self-contained reproducible notebook (Kaggle submission attachment); regenerated from `ml/train.py` by `ml/build_notebook.py`
 - `web/` — static site (aurora theme, English UI), `model.json`, `pets.json`
 - `tests/test_scoring.js` — scoring/boost/daily-pet/model-parity tests
 - `submission/writeup.md` — Kaggle Writeup draft (≤1,500 words)

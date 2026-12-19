@@ -1,7 +1,7 @@
 # PawMatch — sponsor the pets most likely to be overlooked
 
 *Kaggle PetFinder.my "AI Fur Good" · Main Track + Budget Deployment*
-*Word count: 1,321 words (limit 1,500) · Demo: TODO_DEMO_URL · Video: TODO_VIDEO_URL · Code: TODO_REPO_URL*
+*Word count: 1,436 words by `wc -w` (limit 1,500) · Demo: TODO_DEMO_URL · Video: TODO_VIDEO_URL · Code: TODO_REPO_URL*
 
 > **TODO before submitting:** replace all `TODO_` links and recount words. Metrics below are from the 2026-12-19 run in `ml/metrics.json`; refresh if retrained.
 
@@ -52,6 +52,8 @@ Permutation importance is led by rescuer history, then age, photo count and desc
 
 We ship the weaker logistic model on purpose: it exports to a tiny JSON of weights, runs client-side at zero marginal cost, and is easy to audit. Tests check that browser scores stay in (0, 1) and that their ranking correlates with the boosting reference (Spearman > 0.5 required). The boosting model also gives a multiclass view (log loss 1.240, accuracy 0.463) in the notebook. Honestly stated: this is useful ranking signal, not clairvoyance, and we do not claim otherwise.
 
+Calibration and slices (out-of-fold, `ml/phase3_analysis.py`): the shipped model's probabilities are already well calibrated — ECE 0.012, Brier 0.214 vs 0.250 for base-rate-only — and honestly nested Platt/isotonic calibration did not improve Brier or log loss, so none is shipped. Ranking is balanced across dogs (AUC 0.718) and cats (0.712), but weakest for no-photo listings (0.635, n=341; correctly rated high-risk on average, poorly ranked within the group) and 3–5-month-olds (0.677). An offline coverage simulation asks: promoting 10% of listings, what share of truly long-waiting pets is covered? Random 10.0%, file-order (first-come proxy) 9.5%, risk-weighted sampling 11.4%, deterministic top-K by risk 16.8% at 83.5% precision — hence the site ranks highest-risk first. This simulates coverage of historical labels only; it does not show exposure shortens waits.
+
 ## Cost per 1,000 users vs. expected fundraising
 
 Explicit, illustrative assumptions — not measurements:
@@ -68,11 +70,11 @@ Money-adjacent systems get gamed, so the production design requires: only **paym
 
 ## Limitations
 
-The data is historical and may not reflect today's listings or adopter behaviour. The model finds correlations, not causes: boosting exposure for high-risk pets is a hypothesis that needs an A/B test against adoption time, not a proven effect. Age and breed drive predictions, so risk must only ever be used to *direct help toward* a pet, never to label it undesirable or suppress it. Listing features like description length can be gamed once known. Calibration, fairness slices, and photo-content features are not yet reported. Finally, without a shelter/platform partner, PawMatch cannot list live pets or settle real payments.
+The data is historical and may not reflect today's listings or adopter behaviour. The model finds correlations, not causes: boosting exposure for high-risk pets is a hypothesis that needs an A/B test against adoption time, not a proven effect. Age and breed drive predictions, so risk must only ever be used to *direct help toward* a pet, never to label it undesirable or suppress it. Listing features like description length can be gamed once known. Calibration and age/type/fee/photo slices are reported above, but photo-content features and slices by shelter or region are not yet covered. Finally, without a shelter/platform partner, PawMatch cannot list live pets or settle real payments.
 
 ## Roadmap
 
-1. Refresh final metrics; add calibration curves and error slices by age/type.
+1. Refresh final metrics on official starter data; extend slices (shelter/region) and add photo-content features.
 2. Server-side sponsorship ledger, provider sandbox checkout, verified-shelter payouts with receipts.
 3. A small shelter pilot with an A/B test: does risk-weighted exposure shorten time-to-adoption?
 4. Listing-quality coaching (photo/description prompts) using the fixable features the model surfaces.

@@ -96,6 +96,50 @@ daily-pet behaviour, Python↔JS feature parity, model size < 20 KB, and that
 browser-model rankings correlate with the boosting reference (Spearman 0.88).
 AUC 0.68–0.75 is useful ranking signal, not clairvoyance; we do not claim otherwise.
 
+### Calibration, slices, and exposure coverage (phase 3)
+
+Reproducible via `ml/phase3_analysis.py` → `ml/phase3_metrics.json`, all from
+out-of-fold predictions of the same pipelines.
+
+**Calibration is already good; no calibrator shipped.** Logistic regression:
+ECE (10 bins) **0.012**, Brier **0.214** (base-rate-only: 0.250), largest bin
+gap 2.5 pp, mean prediction 0.495 vs observed 0.497. HistGB reference: ECE
+0.007, Brier 0.204. Platt and isotonic calibrators, evaluated honestly with a
+second 5-fold split over the OOF predictions (never fitted on scored labels),
+did not help: Platt left Brier unchanged (0.214) with slightly worse ECE
+(0.014); isotonic lowered ECE (0.004) but worsened Brier (0.214), log loss
+(0.621 vs 0.615) and AUC (ties). So the browser model ships uncalibrated —
+adding a calibrator would cost bytes and complexity for no measured gain.
+
+**Subgroup slices (logistic AUC; HistGB in `phase3_metrics.json`).** Dogs
+0.718 (n=8,132) vs cats 0.712 (n=6,861); free listings 0.715 (n=12,663) vs
+paid 0.736 (n=2,330). Weakest slices: **no-photo listings 0.635** (n=341,
+base rate 72% — the model correctly rates them high-risk on average, mean
+prediction 0.723, but ranks poorly *within* the group) and **3–5-month-olds
+0.677** (n=3,670), then babies ≤2 months 0.683 (n=5,986); seniors ≥36 months
+are the strongest age band (0.729). No slice is systematically over- or
+under-predicted: every slice's mean-prediction gap is within 0.5 pp. Slice
+AUCs are not perfectly comparable across groups with different base rates,
+but the no-photo and young-age weakness is real and reported as-is.
+
+**Exposure-coverage simulation (offline only).** If a fixed budget promotes
+10% of listings, what share of the truly long-waiting pets (7,456 of 14,993)
+would each rule have covered, using OOF risk scores?
+
+| Allocation rule (10% budget, 1,499 slots) | Recall of true 31+ day pets | Precision |
+|---|---|---|
+| Random (expected) | 10.0% | 49.7% |
+| Original file order (first-come proxy*) | 9.5% | 47.1% |
+| Risk-weighted sampling (P ∝ risk, 500 sims) | 11.4% | 56.8% |
+| Top-K by risk (deterministic ceiling) | **16.8%** | **83.5%** |
+
+At 5%/20% budgets, top-K recall is 8.9%/31.3% vs 5%/20% random; proportional
+risk-weighted sampling only reaches 5.7%/22.7% — it dilutes the budget, which
+is why the site ranks deterministically, highest risk first. \*The starter
+data has no timestamp, so file order is only a first-come proxy. **This is an
+offline coverage simulation on historical labels, not evidence that exposure
+shortens waiting time** — that causal claim still needs a live A/B test.
+
 ## Cost (Budget Deployment)
 
 Illustrative assumptions, not measurements:
@@ -116,6 +160,7 @@ pilot with an A/B test — see limitations in the [writeup](submission/writeup.m
 # 1) train + export (needs data/train.csv, see below)
 python3 -m venv ../pawmatch-venv && ../pawmatch-venv/bin/pip install scikit-learn pandas numpy skl2onnx packaging
 ../pawmatch-venv/bin/python ml/train.py
+../pawmatch-venv/bin/python ml/phase3_analysis.py   # calibration / slices / coverage
 
 # 2) serve the static site
 python3 -m http.server 8765 --directory .
@@ -149,6 +194,7 @@ chargeback clawback, verified payout accounts) is specified in the
 
 - `ml/train.py` — training, 5-fold CV, permutation importance, JSON + ONNX export
 - `ml/metrics.json` — honest CV metrics from the latest run
+- `ml/phase3_analysis.py` / `ml/phase3_metrics.json` — calibration, subgroup slices, exposure-coverage simulation
 - `pawmatch-training.ipynb` — reproducible notebook (Kaggle submission attachment)
 - `web/` — static site (aurora theme, English UI), `model.json`, `pets.json`
 - `tests/test_scoring.js` — scoring/boost/daily-pet/model-parity tests

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawMatch — sponsor the pets most likely to be overlooked</title>
+<meta name="description" content="ML-ranked digital fundraising for shelter pets. Near-zero running cost: static hosting + in-browser inference. Sponsorships in this demo are simulated.">
+<style>
+:root{
+  --bg:#14142a; --bg2:#1e1e3f; --card:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.16); --text:#f4f3ff; --muted:#c9c6ea;
+  --violet:#8b5cf6; --cyan:#22d3ee; --magenta:#e879f9; --amber:#fbbf24; --green:#34d399;
+  --grad:linear-gradient(92deg,#7c3aed,#c026d3 55%,#0891b2);
+  --focus:#67e8f9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.55}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.aurora i:nth-child(1){width:55vw;height:55vw;left:-15vw;top:-25vw;background:#6d28d9}
+.aurora i:nth-child(2){width:45vw;height:45vw;right:-12vw;top:5vh;background:#0e7490}
+.aurora i:nth-child(3){width:40vw;height:40vw;left:30vw;bottom:-25vw;background:#a21caf;opacity:.4}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--bg2);color:var(--text);
+  padding:10px 16px;z-index:20;border-radius:0 0 12px 0}
+.skip:focus{left:0}
+header{position:sticky;top:0;backdrop-filter:blur(14px);background:rgba(20,20,42,.78);
+  border-bottom:1px solid var(--line);z-index:5}
+.nav{max-width:1120px;margin:auto;padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;white-space:nowrap}
+.logo b{background:linear-gradient(92deg,#c4b5fd,#f0abfc 55%,#67e8f9);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.nav nav{display:flex;gap:14px;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 2px}
+.nav a:hover{color:var(--text);text-decoration:underline}
+.nav .sp{flex:1}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
+main{max-width:1120px;margin:auto;padding:28px 20px 70px}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.12;margin:18px 0 10px}
+h1 .g{background:linear-gradient(92deg,#c4b5fd,#f0abfc 55%,#67e8f9);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:44px 0 6px;font-size:26px}
+h3{margin:0 0 8px}
+.sub{color:var(--muted);max-width:720px;font-size:17px}
+.btn{background:var(--grad);border:0;color:#fff;font-weight:700;padding:11px 20px;
+  border-radius:12px;cursor:pointer;font-size:15px;min-height:44px}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text)}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
+.btn.small{padding:8px 14px;font-size:14px;min-height:40px}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+.card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.avatar{height:120px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:44px;margin-bottom:12px}
+.risk{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 4px}
+.risk i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber),#f87171)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;
+  font-size:12px;color:var(--muted);margin:0 4px 4px 0}
+.muted{color:var(--muted);font-size:14px}.small{font-size:13px}
+.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+td,th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+dialog{background:var(--bg2);color:var(--text);border:1px solid var(--line);
+  border-radius:18px;max-width:460px;width:calc(100vw - 32px);padding:22px;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(8,8,20,.72)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;margin-bottom:8px}
+.amt{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.amt label{flex:1 1 64px}
+.amt input{position:absolute;opacity:0;width:1px;height:1px}
+.amt span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;
+  border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:700}
+.amt input:checked+span{background:var(--grad);border-color:transparent;color:#fff}
+.amt input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.customAmt{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.customAmt input{width:120px;min-height:44px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--text);padding:8px 12px;font-size:16px}
+.fieldError{color:#fda4af;font-size:13px;min-height:1.2em;margin:4px 0}
+.notice{border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.1);
+  border-radius:12px;padding:10px 14px;font-size:13.5px}
+.boost{color:var(--green);font-weight:700}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:22px 20px;text-align:center}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
+.kpi .big{font-size:30px;font-weight:800}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
+.search{min-height:44px;flex:1 1 200px;max-width:340px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--text);padding:8px 14px;font-size:16px}
+.skel{height:320px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(110deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 60%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.stateBox{grid-column:1/-1;text-align:center;padding:36px 20px}
+.receipt{border:1px dashed rgba(255,255,255,.35);border-radius:14px;padding:16px;margin:14px 0;
+  background:rgba(255,255,255,.04)}
+.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:14px}
+.receipt dt{color:var(--muted)} .receipt dd{margin:0;text-align:right;font-weight:600}
+.dlgBtns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:12px;
+  padding:12px 18px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;
+  max-width:calc(100vw - 32px);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.footnotes{font-size:12.5px;color:var(--muted);margin-top:12px}
+.footnotes li{margin:4px 0}
+.histItem{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.histItem .grow{flex:1;min-width:180px}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){
+  main{padding:20px 14px 56px}
+  .nav{padding:10px 14px;gap:8px}
+  .nav nav{order:3;width:100%;gap:10px}
+  .grid{grid-template-columns:1fr}
+  .avatar{height:96px}
+  h2{font-size:23px;margin-top:36px}
+  .kpi{grid-template-columns:1fr}
+  .card .actions .btn{flex:1}
+  .heroBtns .btn{flex:1}
+  dialog{padding:18px 16px}
+  .search{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .skel{animation:none}
+  .toast{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#pets">Skip to pets</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header><div class="nav">
+  <span class="logo"><span aria-hidden="true">🐾</span> <b>PawMatch</b></span>
+  <nav aria-label="Page sections">
+    <a href="#pets">Pets who need you</a><a href="#how">How it works</a>
+    <a href="#cost">Cost</a><a href="#model">The model</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="pill" id="streak" role="status" aria-label="Sponsorship streak">🔥 streak 0 days</span>
+</div></header>
+<main>
+  <h1>The pets most likely to be <span class="g">overlooked</span>,<br>matched with people most likely to help.</h1>
+  <p class="sub">PawMatch ranks shelter pets by <b>neglect risk</b> — a model trained on 14,993 real
+  PetFinder.my adoption profiles predicts who will wait 31+ days. Your sponsorship buys exposure
+  for exactly those pets, and supplies for their shelter. The model runs in your browser:
+  inference cost ≈ $0.</p>
+  <p class="heroBtns">
+    <button class="btn" id="meetBtn" type="button">Meet today's pets</button>
+    <button class="btn ghost" id="dailyBtn" type="button" disabled>⭐ Daily pet</button>
+  </p>
+  <div class="notice" role="note">Demo for the Kaggle “AI Fur Good” hackathon. Sponsorships here are
+  <b>simulated</b> — no real money moves, and nothing is charged. In production, payments would go via a
+  payment provider directly to the shelter/rescuer account; PawMatch never holds funds.</div>
+
+  <section aria-labelledby="pets">
+  <h2 id="pets" tabindex="-1">Sorted by neglect risk</h2>
+  <p class="muted">Highest risk first — these are the pets history says get passed over.
+  Sponsoring boosts a pet's exposure slot and funds shelter supplies. <span id="petCount" role="status"></span></p>
+  <div class="controls">
+    <div role="group" aria-label="Filter by pet type">
+      <button class="chip" type="button" data-filter="All" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-filter="Dog" aria-pressed="false">Dogs</button>
+      <button class="chip" type="button" data-filter="Cat" aria-pressed="false">Cats</button>
+    </div>
+    <label class="srOnly" for="petSearch">Search pets by name</label>
+    <input class="search" id="petSearch" type="search" placeholder="Search by name…" autocomplete="off">
+  </div>
+  <div class="grid" id="petGrid" aria-busy="true" aria-live="polite">
+    <div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div>
+    <div class="skel" aria-hidden="true"></div>
+    <p class="srOnly" role="status">Loading pets…</p>
+  </div>
+  </section>
+
+  <section aria-labelledby="yours">
+  <h2 id="yours">Your simulated sponsorships</h2>
+  <div class="card" id="historyCard">
+    <p class="muted" id="historyEmpty">None yet in this browser. Sponsor a pet above and your
+    simulated receipt will be saved here (localStorage only — no account, no real payment).</p>
+    <div id="historyList"></div>
+    <p class="dlgBtns" id="historyBtns" hidden>
+      <button class="btn ghost small" id="undoBtn" type="button">Undo last sponsorship</button>
+      <button class="btn ghost small" id="resetBtn" type="button">Reset all</button>
+    </p>
+  </div>
+  </section>
+
+  <section aria-labelledby="how">
+  <h2 id="how">How the money would flow</h2>
+  <div class="grid">
+    <div class="card"><h3>1 · You sponsor</h3><p class="muted">Pick a pet, choose an amount. In production this is a
+      normal card/e-wallet checkout (simulated in this demo).</p></div>
+    <div class="card"><h3>2 · Exposure boost</h3><p class="muted">70% funds promoted placement for that pet
+      (search ranking + share cards), weighted by neglect risk so help goes where it's scarcest.</p></div>
+    <div class="card"><h3>3 · Shelter supplies</h3><p class="muted">30% is paid out to the shelter/rescuer
+      for food, vaccination and sterilisation, with a public receipt per payout.</p></div>
+  </div>
+  </section>
+
+  <section aria-labelledby="cost">
+  <h2 id="cost">Running cost: near zero, by design</h2>
+  <div class="kpi">
+    <div class="card"><div class="big">$0.00</div><p class="muted">ML inference per 1,000 users — the model
+      (<span id="modelSize">…</span>) runs in the visitor's browser, so there is no inference server to pay for.</p></div>
+    <div class="card"><div class="big" id="costPer1k">…</div><p class="muted">Estimated bandwidth cost per
+      1,000 visits, at an assumed $0.10/GB egress price — and $0 while inside a static host's free tier. Math below.</p></div>
+    <div class="card"><div class="big" id="raised">$0</div><p class="muted">Simulated sponsorships saved in
+      this browser — against the near-zero marginal cost above. Not real money.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Bandwidth math, with assumptions shown</h3>
+    <div class="tableWrap"><table id="costTable">
+      <caption class="srOnly">Estimated bandwidth and cost by monthly visits</caption>
+      <thead><tr><th scope="col">Visits / month</th><th scope="col">Bandwidth</th>
+      <th scope="col">Cost @ $0.10/GB*</th><th scope="col">On a free static tier</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <ul class="footnotes">
+      <li>Page weight measured from the actual files of this site: <span id="pageWeight">…</span>
+        (index.html + app.js + pets.json + model.json). Text files compress well, so the
+        gzip transfer size is used for bandwidth.</li>
+      <li>Assumes 1 page view per visit and no browser caching; repeat visits with caching
+        would transfer less. No images, fonts or trackers are loaded.</li>
+      <li>* $0.10/GB is an illustrative egress price assumption, not a quote from any provider.
+        While total bandwidth stays within a host's free allowance, the hosting bill is $0;
+        the column shows what the same traffic would cost if billed at that assumed rate.</li>
+      <li>Illustrative fundraising scenario (not a forecast or guarantee): if 1% of 1,000 monthly
+        visitors sponsored an average of $10, that would be $100/month gross before any payment
+        provider fees. Actual conversion is unknown until a real launch; this demo moves no money.</li>
+    </ul>
+  </div>
+  </section>
+
+  <section aria-labelledby="model">
+  <h2 id="model">The model, honestly</h2>
+  <div class="card"><div id="metrics" class="muted" aria-live="polite">Loading metrics…</div>
+  <p class="muted small">Target: P(waits 31+ days or never adopted). 5-fold cross-validation on the
+  starter data; sample-pet scores are out-of-fold predictions, not training-set memorisation.
+  Full method, baselines and error analysis are in the public notebook.</p></div>
+  </section>
+</main>
+<footer>PawMatch · Kaggle PetFinder.my “AI Fur Good” entry · MIT licensed ·
+  Demo data: historical starter profiles, sponsorships simulated — no real money moves.</footer>
+
+<dialog id="sponsorDlg" aria-labelledby="dlgTitle" aria-describedby="dlgBody">
+  <div id="dlgForm">
+    <h3 id="dlgTitle">Sponsor</h3>
+    <p class="muted" id="dlgBody"></p>
+    <form id="sponsorForm" method="dialog" novalidate>
+      <fieldset>
+        <legend>Choose an amount (USD, simulated)</legend>
+        <div class="amt" id="amtRow"></div>
+        <div class="customAmt">
+          <label for="customAmt">Or custom $</label>
+          <input id="customAmt" type="number" min="1" max="500" step="1" inputmode="decimal"
+                 placeholder="e.g. 15" aria-describedby="amtError">
+        </div>
+        <p class="fieldError" id="amtError" role="alert"></p>
+      </fieldset>
+      <p class="notice">Simulated checkout — no real payment is taken in this demo, and no card details are asked for.</p>
+      <p class="dlgBtns">
+        <button class="btn ghost" id="cancelBtn" type="button">Cancel</button>
+        <button class="btn" id="confirmBtn" type="submit">Confirm simulated sponsorship</button>
+      </p>
+    </form>
+  </div>
+  <div id="dlgDone" hidden>
+    <h3>✅ Simulated sponsorship confirmed</h3>
+    <p class="muted">This is a demo receipt. No money moved and nothing was charged.</p>
+    <div class="receipt" id="receipt" aria-label="Simulated sponsorship receipt"></div>
+    <p class="dlgBtns">
+      <button class="btn ghost" id="undoDlgBtn" type="button">Undo this sponsorship</button>
+      <button class="btn" id="doneBtn" type="button">Done</button>
+    </p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

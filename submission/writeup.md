@@ -1,9 +1,9 @@
 # PawMatch — sponsor the pets most likely to be overlooked
 
 *Kaggle PetFinder.my "AI Fur Good" · Main Track + Budget Deployment*
-*Word count: 1,436 words by `wc -w` (limit 1,500) · Demo: TODO_DEMO_URL · Video: TODO_VIDEO_URL · Code: TODO_REPO_URL*
+*Word count: 1,440 words by `wc -w` (limit 1,500) · Demo: https://xiaoyao-888-coder.github.io/pawmatch/ · Video: TODO_VIDEO_URL · Code: https://github.com/xiaoyao-888-coder/pawmatch*
 
-> **TODO before submitting:** replace all `TODO_` links and recount words. Metrics below are from the 2026-12-19 run in `ml/metrics.json`; refresh if retrained.
+> **TODO before submitting:** replace the remaining `TODO_VIDEO_URL` link and recount words. Metrics below are from the 2026-12-19 run in `ml/metrics.json`; refresh if retrained.
 
 ## The problem
 

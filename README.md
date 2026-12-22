@@ -2,9 +2,9 @@
 
 **The pets most likely to be overlooked, matched with people most likely to help.**
 
-<!-- TODO: replace placeholder badge URLs after the repo/demo are public -->
+<!-- TODO: replace Kaggle/video badge URLs once the writeup and video are public -->
 [![Kaggle: AI Fur Good](https://img.shields.io/badge/Kaggle-AI%20Fur%20Good-20BEFF?logo=kaggle&logoColor=white)](TODO_KAGGLE_WRITEUP_URL)
-[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](TODO_DEMO_URL)
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://xiaoyao-888-coder.github.io/pawmatch/)
 [![Video](https://img.shields.io/badge/video-3%20min-red?logo=youtube&logoColor=white)](TODO_VIDEO_URL)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Inference cost](https://img.shields.io/badge/inference-%240%20%2F%201k%20users-success)](#cost-budget-deployment)
@@ -16,7 +16,7 @@ PetFinder.my adoption profiles predicts each pet's **neglect risk** — P(waits 
 never adopted) — and sponsorships buy exposure for exactly the highest-risk pets, plus
 supplies for their shelter.
 
-**▶ Live demo:** TODO_DEMO_URL · **🎬 Video (≤3 min):** TODO_VIDEO_URL ·
+**▶ Live demo:** https://xiaoyao-888-coder.github.io/pawmatch/ · **🎬 Video (≤3 min):** TODO_VIDEO_URL ·
 **📓 Kaggle notebook:** TODO_NOTEBOOK_URL · **✍️ Writeup:** [`submission/writeup.md`](submission/writeup.md)
 
 > ⚠️ **Demo honesty note:** sponsorships in the demo are **simulated** and labelled as
